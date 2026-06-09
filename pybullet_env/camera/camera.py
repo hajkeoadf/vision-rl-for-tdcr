@@ -7,7 +7,7 @@ import numpy as np
 
 
 class Camera:
-    def __init__(self, cam_pos, cam_target, near, far, size, fov):
+    def __init__(self, cam_pos, cam_target, near, far, size, fov, up_vector=None):
         self.x, self.y, self.z = cam_pos
         self.x_t, self.y_t, self.z_t = cam_target
         self.width, self.height = size
@@ -25,14 +25,15 @@ class Camera:
         self.translation = cam_pos
         self.rotation = p.getQuaternionFromEuler([np.pi, 0, 0])
 
-
+        if up_vector is None:
+            up_vector = [0, 0, 1]
         aspect = self.width / self.height
         self.projection_matrix = p.computeProjectionMatrixFOV(fov, aspect, near, far)
-        self.view_matrix = p.computeViewMatrix(cam_pos, cam_target, [0, 1, 0])
+        self.view_matrix = p.computeViewMatrix(cam_pos, cam_target, up_vector)
 
         self.rec_id = None
 
-    def get_cam_img(self):
+    def get_cam_img(self, renderer=None):
         """
         Method to get images from camera
         return:
@@ -40,11 +41,20 @@ class Camera:
         depth
         segmentation mask
         """
-        # Get depth values using the OpenGL renderer
-        _w, _h, rgb, depth, seg = p.getCameraImage(self.width, self.height,
-                                                   self.view_matrix, self.projection_matrix,
-                                                   )
-        return rgb[:, :, 0:3], depth, seg
+        if renderer is None:
+            renderer = p.ER_BULLET_HARDWARE_OPENGL
+
+        _w, _h, rgb, depth, seg = p.getCameraImage(
+            self.width,
+            self.height,
+            self.view_matrix,
+            self.projection_matrix,
+            renderer=renderer,
+        )
+        rgb = np.array(rgb, dtype=np.uint8)
+        if rgb.ndim == 3 and rgb.shape[-1] >= 3:
+            rgb = rgb[:, :, :3]
+        return rgb, depth, seg
     
     
     def pixel_to_world(self, u, v, Z):

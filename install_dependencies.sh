@@ -13,7 +13,7 @@ pip install collection
 pip install pybullet==3.2.6
 
 # Install stable-baselines3
-pip install stable-baselines3==2.3.2
+# pip install stable-baselines3==2.3.2
 
 # Install getkey
 pip install getkey==0.6.5

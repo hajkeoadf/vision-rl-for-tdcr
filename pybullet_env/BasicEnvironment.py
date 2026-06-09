@@ -206,7 +206,7 @@ class SoftRobotBasicEnvironment():
             self._init_in_hand_camera(camera_pos,camera_target) 
         
         # Define the shape and color parameters (change these as needed)
-        radius = self._sphere_radius
+        radius = self._sphere_radius * 0.3
         # self._number_of_sphere = number_of_sphere
 
         shape = self.bullet.createCollisionShape(self.bullet.GEOM_SPHERE, radius=radius)
@@ -473,7 +473,8 @@ class SoftRobotBasicEnvironment():
             
     def _set_marker(self,pos,ori = [0,0,0,1]):
         if self._marker_ID is None:
-            marker_shape = self.bullet.createVisualShape(self.bullet.GEOM_SPHERE, radius=0.03, rgbaColor=[1, 0, 0., 0.5])
+            marker_radius = self._sphere_radius * 0.3  # 使用与机器人身体球体相同的半径
+            marker_shape = self.bullet.createVisualShape(self.bullet.GEOM_SPHERE, radius=marker_radius, rgbaColor=[1, 0, 0., 0.5])
             self._marker_ID = self.bullet.createMultiBody(baseMass=0, baseCollisionShapeIndex=marker_shape,
                                                     baseVisualShapeIndex=marker_shape,
                                                     basePosition= [pos[0],pos[1],pos[2]] , baseOrientation=ori)

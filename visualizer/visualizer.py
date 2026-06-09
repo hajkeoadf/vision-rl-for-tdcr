@@ -20,9 +20,9 @@ class ODE():
 
         self.simCableLength  = 0
         # initial length of robot
-        self.l0 = 100e-3
+        self.l0 = 80e-3
         # cables offset
-        self.d  = 7.5e-3
+        self.d  = 7.2e-3
         # ode step time
         self.ds     = 0.005 #0.0005  
         # r0 = np.array([0,0,0]).reshape(3,1)  
@@ -37,7 +37,7 @@ class ODE():
         R0 = np.eye(3,3)
         R0 = np.reshape(R0,(9,1))
         y0 = np.concatenate((r0, R0), axis=0)
-        self.l0 = 100e-3       
+        self.l0 = 80e-3       
         self.states = np.squeeze(np.asarray(y0))
         self.y0 = np.copy(self.states)
         
@@ -52,6 +52,8 @@ class ODE():
         
         self.uy = (action[1]) /  (self.l * self.d)
         self.ux = (action[2]) / -(self.l * self.d)
+
+        print(f"action_processed: {self.uy}, {self.ux}")
 
 
     def odeFunction(self,s,y):
@@ -188,19 +190,18 @@ if __name__ == "__main__":
     plt.show()
     
     
-    sfVis = softRobotVisualizer()
-    data = np.loadtxt("logData/data_corl22_20220606-144227",dtype=np.float32,delimiter=',',comments='#')
-    len = data.shape[0]
-    sfVis.actions = data[:,:3]
+    # sfVis = softRobotVisualizer()
+    # data = np.loadtxt("logData/data_corl22_20220606-144227",dtype=np.float32,delimiter=',',comments='#')
+    # len = data.shape[0]
+    # sfVis.actions = data[:,:3]
 
-    ani = animation.FuncAnimation(sfVis.fig, sfVis.update_graph, len, interval=100, blit=False)
-    timestr   = time.strftime("%Y%m%d-%H%M%S")
-    gifName = "visualizer/saveGIFs/gif_visualizer_"+ timestr+".gif"
-    print (f"saving gif: {gifName}")
+    # ani = animation.FuncAnimation(sfVis.fig, sfVis.update_graph, len, interval=100, blit=False)
+    # timestr   = time.strftime("%Y%m%d-%H%M%S")
+    # gifName = "visualizer/saveGIFs/gif_visualizer_"+ timestr+".gif"
+    # print (f"saving gif: {gifName}")
     
-    plt.show()
-    writergif = animation.PillowWriter(fps=15) 
-    ani.save(gifName, writer=writergif)
-    print (f"gif file has been saved: {gifName}")
-    # ani.save(gifName, writer='imagemagick', fps=30)
-
+    # plt.show()
+    # writergif = animation.PillowWriter(fps=15) 
+    # ani.save(gifName, writer=writergif)
+    # print (f"gif file has been saved: {gifName}")
+    # # ani.save(gifName, writer='imagemagick', fps=30)
